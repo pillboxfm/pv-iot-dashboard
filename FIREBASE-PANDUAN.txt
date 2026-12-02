@@ -1,0 +1,49 @@
+PV MONITOR - PANDUAN UJI FIREBASE
+
+1. Upload isi folder pv-iot-dashboard ke repository GitHub Pages.
+2. Buka Firebase Console > Realtime Database > Data.
+3. Buat node JSON berikut pada root database:
+
+{
+  "devices": {
+    "PV-ESP32-01": {
+      "latest": {
+        "v": 13.1,
+        "i": 2.1,
+        "p": 27.51,
+        "e": 184.6,
+        "ok": true,
+        "rssi": -57,
+        "lat": 42,
+        "soc": null,
+        "blue": true,
+        "yel": false,
+        "buz": false
+      }
+    }
+  }
+}
+
+4. Simpan data. Buka website GitHub Pages. Dashboard akan beralih dari simulasi
+   ke FIREBASE RTDB dan menampilkan nilai yang ada di node tersebut.
+5. Ubah nilai v/i/p/e pada Firebase Console lalu simpan. Website akan menerima
+   perubahan secara realtime.
+6. Hapus node devices/PV-ESP32-01/latest untuk kembali ke simulasi.
+
+FORMAT DATA UNTUK ESP32
+Kirim objek JSON ke path:
+/devices/PV-ESP32-01/latest
+
+Field wajib: v, i, p, e
+Field opsional: ok, rssi, lat, soc, blue, yel, buz
+
+Catatan:
+- soc: null atau tidak dikirim = website menghitung estimasi SOC dari tegangan.
+- rssi = kekuatan WiFi dalam dBm.
+- lat = latensi dalam milidetik (jika belum dihitung, boleh tidak dikirim).
+- Website menganggap data offline bila tidak ada pembaruan lebih dari 4 detik.
+- Firebase Test Mode membuka akses database secara luas selama masa pengujian.
+  Jangan gunakan aturan terbuka untuk pemakaian publik. Atur autentikasi dan
+  Security Rules sebelum perangkat digunakan secara permanen.
+- Firebase Web API key ada di sisi browser dan bukan password. Jangan menaruh
+  kredensial privat atau service-account key di website.
