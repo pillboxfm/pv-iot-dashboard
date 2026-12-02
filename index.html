@@ -358,7 +358,7 @@
             <button id="errorButton" class="control-button danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span id="errorButtonText">Simulasi sensor error</span></button>
             <button id="offlineButton" class="control-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0m-11 3a5 5 0 0 1 8 0m-4 4h.01"/><path d="m3 3 18 18"/></svg><span id="offlineButtonText">Simulasi alat offline</span></button>
           </div>
-          <div class="footnote">Status offline otomatis muncul saat tidak ada data baru selama lebih dari 4 detik. Tekan tombol offline lagi untuk melanjutkan simulasi.</div>
+          <div class="footnote">Status offline otomatis muncul saat tidak ada data baru selama lebih dari 10 detik. Tekan tombol offline lagi untuk melanjutkan simulasi.</div>
         </div>
       </article>
     </section>
@@ -505,7 +505,7 @@
       el('sceneStatusText').textContent=offline?'DEVICE OFFLINE':(!state.ok?'SENSOR ERROR':(state.protocol==='FIREBASE RTDB'?'LIVE FIREBASE':'LIVE SIMULATION'));
       stage.classList.toggle('is-offline',offline);
       updateSchematic();
-      if(offline){ el('sensorValue').textContent='Offline'; el('sensorFoot').textContent='Tidak ada data lebih dari 4 detik'; }
+      if(offline){ el('sensorValue').textContent='Offline'; el('sensorFoot').textContent='Tidak ada data lebih dari 10 detik'; }
       else { el('sensorValue').textContent=state.ok?'Normal':'Error'; el('sensorFoot').textContent=state.ok?'INA226 terdeteksi':'Periksa sensor / jalur I²C'; }
       el('lastSeenValue').textContent=formatTimeAgo(Date.now()-state.lastDataAt);
       el('protocolValue').textContent=state.protocol;
@@ -575,7 +575,7 @@
       el('offlineButtonText').textContent=offlineSimulation?'Pulihkan simulasi':'Simulasi alat offline';
       el('offlineButton').classList.toggle('selected',offlineSimulation);
       if(!offlineSimulation){ simulationTick=0; showToast('Pengiriman data simulasi dilanjutkan'); }
-      else showToast('Simulasi berhenti — menunggu timeout 4 detik');
+      else showToast('Simulasi berhenti — menunggu timeout 10 detik');
     });
 
     // ============================================================
