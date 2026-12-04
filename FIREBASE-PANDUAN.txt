@@ -1,49 +1,46 @@
-PV MONITOR - PANDUAN UJI FIREBASE
+BATTERY SOC MONITOR - PANDUAN FIREBASE
 
-1. Upload isi folder pv-iot-dashboard ke repository GitHub Pages.
+1. Upload isi folder pv-soc-dashboard ke repository GitHub Pages.
 2. Buka Firebase Console > Realtime Database > Data.
-3. Buat node JSON berikut pada root database:
+3. Buat node berikut pada root database:
 
 {
   "devices": {
     "PV-ESP32-01": {
       "latest": {
-        "v": 13.1,
-        "i": 2.1,
-        "p": 27.51,
-        "e": 184.6,
+        "v": 12.8,
+        "soc": 65,
         "ok": true,
         "rssi": -57,
-        "lat": 42,
-        "soc": null,
-        "blue": true,
-        "yel": false,
-        "buz": false
+        "lat": 42
       }
     }
   }
 }
 
-4. Simpan data. Buka website GitHub Pages. Dashboard akan beralih dari simulasi
-   ke FIREBASE RTDB dan menampilkan nilai yang ada di node tersebut.
-5. Ubah nilai v/i/p/e pada Firebase Console lalu simpan. Website akan menerima
-   perubahan secara realtime.
+4. Simpan data. Dashboard akan membaca data dari Firebase secara realtime.
+5. Ubah nilai v dan soc untuk menguji pembaruan dashboard.
 6. Hapus node devices/PV-ESP32-01/latest untuk kembali ke simulasi.
 
 FORMAT DATA UNTUK ESP32
-Kirim objek JSON ke path:
+Path:
 /devices/PV-ESP32-01/latest
 
-Field wajib: v, i, p, e
-Field opsional: ok, rssi, lat, soc, blue, yel, buz
+Field wajib:
+- v: tegangan baterai (Volt).
 
-Catatan:
-- soc: null atau tidak dikirim = website menghitung estimasi SOC dari tegangan.
-- rssi = kekuatan WiFi dalam dBm.
-- lat = latensi dalam milidetik (jika belum dihitung, boleh tidak dikirim).
-- Website menganggap data offline bila tidak ada pembaruan lebih dari 4 detik.
-- Firebase Test Mode membuka akses database secara luas selama masa pengujian.
-  Jangan gunakan aturan terbuka untuk pemakaian publik. Atur autentikasi dan
-  Security Rules sebelum perangkat digunakan secara permanen.
-- Firebase Web API key ada di sisi browser dan bukan password. Jangan menaruh
-  kredensial privat atau service-account key di website.
+Field opsional:
+- soc: SOC baterai 0-100 persen.
+- ok: status sensor.
+- rssi: kekuatan WiFi (dBm).
+- lat: latensi (ms).
+- blue, yel, buz: status indikator jika masih digunakan.
+
+Jika soc tidak dikirim atau bernilai null, dashboard menghitung estimasi sederhana berdasarkan tegangan. Untuk SOC yang lebih baik, kirim nilai SOC hasil perhitungan ESP32/BMS sesuai jenis baterai.
+
+PERINGATAN
+- Peringatan dashboard aktif ketika SOC di bawah 50%.
+- Tombol simulasi SOC 35% dan 75% hanya mengubah tampilan browser, bukan baterai sebenarnya.
+- Notifikasi browser memerlukan izin pengguna dan website HTTPS.
+- Notifikasi saat website ditutup memerlukan integrasi push notification tambahan.
+- Jangan gunakan Firebase Database Rules terbuka untuk penggunaan permanen.
