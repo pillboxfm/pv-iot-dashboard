@@ -1,386 +1,161 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf3ec">
-  <title>PV Monitor — Solar IoT Dashboard</title>
-  <style>
-    :root {
-      --page:#edf3ec; --card:#fff; --ink:#1f332c; --muted:#74847b;
-      --line:#dfe8df; --green:#4d9165; --green-dark:#28533e;
-      --red:#c16b57; --blue:#4a86c7; --shadow:0 12px 32px #29483212;
-    }
-    * { box-sizing:border-box }
-    body { margin:0; background:var(--page); color:var(--ink); font-family:Arial, sans-serif }
-    .shell { max-width:1200px; margin:auto; padding:22px }
-    header {
-      min-height:190px; padding:28px; border-radius:24px; color:white;
-      background:linear-gradient(115deg,#183b32,#285a49 60%,#72927b);
-      display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
-      box-shadow:var(--shadow); margin-bottom:22px
-    }
-    .eyebrow { font-size:11px; letter-spacing:2px; font-weight:bold; color:#c8ddbd }
-    h1 { font-size:clamp(25px,4vw,38px); margin:12px 0 8px }
-    header p { color:#e0e9df; line-height:1.5; max-width:570px; margin:0 }
-    .status { border:1px solid #ffffff55; background:#ffffff18; border-radius:30px; padding:10px 14px; white-space:nowrap; font-size:13px }
-    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#70d49a; margin-right:7px }
-    .dot.off { background:#e58a78 }
-    .heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:20px 0 14px }
-    h2 { font-size:21px; margin:0 0 5px }
-    .muted { color:var(--muted); font-size:13px }
-    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:19px; box-shadow:var(--shadow); min-width:0 }
-    .label { color:var(--muted); font-size:13px }
-    .value { font-size:clamp(28px,4vw,38px); font-weight:800; margin:12px 0 4px; letter-spacing:-1px }
-    .unit { font-size:15px; color:var(--muted); font-weight:600 }
-    .main { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; margin-top:14px }
-    .battery-row { display:flex; align-items:center; gap:20px; margin-top:18px }
-    .battery {
-      height:140px; width:82px; border:3px solid var(--green); border-radius:12px;
-      padding:5px; position:relative; flex:none; background:#f5f8f3
-    }
-    .battery:before { content:""; position:absolute; width:28px; height:7px; background:var(--green); top:-9px; left:24px; border-radius:4px 4px 0 0 }
-    .fill { position:absolute; bottom:5px; left:5px; right:5px; height:0%; border-radius:6px; background:linear-gradient(#9bcf91,#4b9b6c); transition:height .3s }
-    .battery-info strong { font-size:34px }
-    .bar { height:9px; background:#e7eee7; border-radius:20px; overflow:hidden; margin-top:18px }
-    .bar span { display:block; height:100%; width:0; background:var(--green); transition:width .3s }
-    .alert { margin-top:12px; font-size:13px; color:var(--muted); line-height:1.5 }
-    .alert.low { color:var(--red); font-weight:bold }
-    .rows { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:15px }
-    .row { border-bottom:1px solid var(--line); padding:8px 0 }
-    .row small { display:block; color:var(--muted); margin-bottom:5px }
-    .row strong { font-size:14px; overflow-wrap:anywhere }
-    .chart-card { margin-top:14px }
-    canvas { width:100%; height:220px; display:block }
-    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px }
-    button { border:1px solid var(--line); border-radius:10px; background:#f5f8f3; color:var(--ink); padding:10px 13px; cursor:pointer; font-weight:600 }
-    button:hover { border-color:var(--green) }
-    footer { color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:12px; padding:18px 2px }
-    @media(max-width:760px) {
-      .shell { padding:13px }
-      header { min-height:0; padding:21px; flex-direction:column }
-      .grid { grid-template-columns:1fr 1fr }
-      .grid .card:last-child { grid-column:1/-1 }
-      .main { grid-template-columns:1fr }
-      .heading { align-items:flex-start; flex-direction:column }
-    }
-    @media(max-width:430px) { .grid { grid-template-columns:1fr 1fr; gap:9px } .card { padding:14px } .value { font-size:27px } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf3ec">
+<title>PV Monitoring Dashboard</title>
+<style>
+:root{--page:#edf3ec;--card:#fff;--ink:#1f332c;--muted:#74847b;--line:#dfe8df;--green:#4d9165;--red:#c16b57;--shadow:0 12px 32px #29483212}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Arial,sans-serif}
+.shell{max-width:1200px;margin:auto;padding:22px}
+header{min-height:180px;padding:28px;border-radius:24px;color:#fff;background:linear-gradient(115deg,#183b32,#285a49 60%,#72927b);display:flex;justify-content:space-between;align-items:flex-start;gap:20px;box-shadow:var(--shadow);margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:#c8ddbd}h1{font-size:clamp(25px,4vw,38px);margin:12px 0 8px}header p{color:#e0e9df;line-height:1.5;max-width:600px;margin:0}
+.status{border:1px solid #ffffff55;background:#ffffff18;border-radius:30px;padding:10px 14px;white-space:nowrap;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#70d49a;margin-right:7px}.dot.off{background:#e58a78}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 14px}h2{font-size:21px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.label{color:var(--muted);font-size:13px}.value{font-size:clamp(28px,4vw,38px);font-weight:800;margin:12px 0 4px;letter-spacing:-1px}.unit{font-size:15px;color:var(--muted);font-weight:600}
+.main{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}.battery-row{display:flex;align-items:center;gap:20px;margin-top:18px}
+.battery{height:140px;width:82px;border:3px solid var(--green);border-radius:12px;padding:5px;position:relative;flex:none;background:#f5f8f3}.battery:before{content:"";position:absolute;width:28px;height:7px;background:var(--green);top:-9px;left:24px;border-radius:4px 4px 0 0}
+.fill{position:absolute;bottom:5px;left:5px;right:5px;height:0%;border-radius:6px;background:linear-gradient(#9bcf91,#4b9b6c);transition:height .3s}.battery-info strong{font-size:34px}
+.bar{height:9px;background:#e7eee7;border-radius:20px;overflow:hidden;margin-top:18px}.bar span{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.alert{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.5}.alert.low{color:var(--red);font-weight:bold}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.row{border-bottom:1px solid var(--line);padding:8px 0}.row small{display:block;color:var(--muted);margin-bottom:5px}.row strong{font-size:14px;overflow-wrap:anywhere}
+.chart-card{margin-top:14px}canvas{width:100%;height:220px;display:block}
+.simulator{margin-top:14px}.sim-grid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--green);margin:14px 0}input[type=number]{width:100px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}button{border:1px solid var(--line);border-radius:10px;background:#f5f8f3;color:var(--ink);padding:10px 13px;cursor:pointer;font-weight:600}button.primary{background:var(--green);color:#fff;border-color:var(--green)}button:hover{filter:brightness(.97)}
+.pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#edf3ec;color:var(--green);font-size:11px;font-weight:bold}.pill.sim{background:#fff1df;color:#a76622}
+footer{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;padding:18px 2px}
+@media(max-width:760px){.shell{padding:13px}header{min-height:0;padding:21px;flex-direction:column}.grid{grid-template-columns:1fr 1fr}.grid .card:last-child{grid-column:1/-1}.main{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.sim-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.grid{gap:9px}.card{padding:14px}.value{font-size:27px}}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div>
-        <div class="eyebrow">RENEWABLE ENERGY · ESP32 / INA226</div>
-        <h1>PV Monitoring Dashboard</h1>
-        <p>Pemantauan tegangan dan State of Charge baterai secara realtime melalui Firebase Realtime Database.</p>
-      </div>
-      <div class="status"><span id="statusDot" class="dot off"></span><span id="statusText">Menghubungkan...</span></div>
-    </header>
-
-    <div class="heading">
-      <div><h2>Ringkasan performa sistem</h2><div class="muted">Perangkat: PV-ESP32-01 · Ambang peringatan SOC: 50%</div></div>
-      <div class="muted"><span id="clock">--:--:--</span> · <span id="date">--</span></div>
-    </div>
-
-    <section class="grid">
-      <article class="card">
-        <div class="label">Tegangan baterai</div>
-        <div class="value"><span id="voltage">--.--</span><span class="unit"> V</span></div>
-        <div class="muted">Data dari INA226</div>
-      </article>
-      <article class="card">
-        <div class="label">State of Charge</div>
-        <div class="value"><span id="soc">--</span><span class="unit"> %</span></div>
-        <div class="muted">Estimasi SOC dari ESP32</div>
-      </article>
-      <article class="card">
-        <div class="label">Status sensor</div>
-        <div class="value" style="font-size:25px" id="sensor">Menunggu</div>
-        <div class="muted" id="sensorNote">Menunggu data Firebase</div>
-      </article>
-    </section>
-
-    <section class="main">
-      <article class="card">
-        <div class="label">Kapasitas baterai</div>
-        <div class="battery-row">
-          <div class="battery"><div class="fill" id="batteryFill"></div></div>
-          <div class="battery-info">
-            <strong><span id="socLarge">--</span>%</strong>
-            <div class="muted">State of Charge baterai</div>
-            <div id="batteryAlert" class="alert">Menunggu data baterai...</div>
-          </div>
-        </div>
-        <div class="bar"><span id="socBar"></span></div>
-      </article>
-
-      <article class="card">
-        <div class="label">Konektivitas IoT</div>
-        <div class="rows">
-          <div class="row"><small>Status perangkat</small><strong id="deviceStatus">Menunggu</strong></div>
-          <div class="row"><small>ID perangkat</small><strong>PV-ESP32-01</strong></div>
-          <div class="row"><small>Protokol</small><strong id="protocol">Firebase RTDB</strong></div>
-          <div class="row"><small>Data terakhir</small><strong id="lastSeen">Belum ada</strong></div>
-          <div class="row"><small>Paket diterima</small><strong id="packets">0</strong></div>
-          <div class="row"><small>Database</small><strong id="dbStatus">Menghubungkan</strong></div>
-        </div>
-        <div class="actions">
-          <button id="notifyButton">Aktifkan notifikasi</button>
-        </div>
-        <div class="alert">Notifikasi browser aktif ketika halaman terbuka dan izin notifikasi diberikan.</div>
-      </article>
-    </section>
-
-    <section class="card chart-card">
-      <div class="label">Grafik riwayat SOC · 60 detik terakhir</div>
-      <canvas id="socChart"></canvas>
-    </section>
-
-    <footer>
-      <span>PV Monitor · ESP32 + INA226</span>
-      <span id="footerStatus">Menunggu koneksi Firebase</span>
-    </footer>
-  </main>
+<main class="shell">
+<header>
+ <div><div class="eyebrow">RENEWABLE ENERGY · ESP32 / INA226</div><h1>PV Monitoring Dashboard</h1><p>Pemantauan tegangan dan SOC baterai secara realtime melalui Firebase Realtime Database.</p></div>
+ <div class="status"><span id="statusDot" class="dot off"></span><span id="statusText">Menghubungkan...</span></div>
+</header>
+<div class="heading"><div><h2>Ringkasan performa sistem</h2><div class="muted">Perangkat: PV-ESP32-01 · Ambang alarm simulasi: SOC di bawah 40%</div></div><div class="muted"><span id="clock">--:--:--</span> · <span id="date">--</span></div></div>
+<section class="grid">
+ <article class="card"><div class="label">Tegangan baterai</div><div class="value"><span id="voltage">--.--</span><span class="unit"> V</span></div><div class="muted">Data aktual dari INA226</div></article>
+ <article class="card"><div class="label">State of Charge</div><div class="value"><span id="soc">--</span><span class="unit"> %</span></div><div class="muted" id="socSource">Menunggu data ESP32</div></article>
+ <article class="card"><div class="label">Status sensor</div><div class="value" style="font-size:25px" id="sensor">Menunggu</div><div class="muted" id="sensorNote">Menunggu data Firebase</div></article>
+</section>
+<section class="main">
+ <article class="card">
+  <div class="label">Kapasitas baterai <span id="simBadge" class="pill" hidden>SIMULASI</span></div>
+  <div class="battery-row"><div class="battery"><div class="fill" id="batteryFill"></div></div><div class="battery-info"><strong><span id="socLarge">--</span>%</strong><div class="muted">State of Charge baterai</div><div id="batteryAlert" class="alert">Menunggu data baterai...</div></div></div>
+  <div class="bar"><span id="socBar"></span></div>
+ </article>
+ <article class="card">
+  <div class="label">Konektivitas IoT</div>
+  <div class="rows">
+   <div class="row"><small>Status perangkat</small><strong id="deviceStatus">Menunggu</strong></div>
+   <div class="row"><small>ID perangkat</small><strong>PV-ESP32-01</strong></div>
+   <div class="row"><small>Protokol</small><strong id="protocol">Firebase RTDB</strong></div>
+   <div class="row"><small>Data terakhir</small><strong id="lastSeen">Belum ada</strong></div>
+   <div class="row"><small>Paket diterima</small><strong id="packets">0</strong></div>
+   <div class="row"><small>Database</small><strong id="dbStatus">Menghubungkan</strong></div>
+  </div>
+  <div class="actions"><button id="notifyButton">Aktifkan notifikasi browser</button></div>
+  <div class="alert">Izin notifikasi browser diperlukan. Halaman harus tetap terbuka untuk notifikasi ini.</div>
+ </article>
+</section>
+<section class="card simulator">
+ <div class="heading" style="margin:0"><div><h2>Simulasi SOC baterai</h2><div class="muted">Uji alarm ketika SOC turun di bawah 40% tanpa mengubah data sensor asli di Firebase.</div></div><span class="pill">Ambang alarm 40%</span></div>
+ <div class="sim-grid">
+  <div><div class="label">Atur SOC simulasi: <strong id="simValue">80%</strong></div><input id="simSlider" type="range" min="0" max="100" step="1" value="80"><div class="muted">Geser slider, lalu tekan Terapkan Simulasi.</div></div>
+  <div><label class="label" for="simNumber">Nilai SOC (%)</label><br><input id="simNumber" type="number" min="0" max="100" value="80"></div>
+ </div>
+ <div class="actions"><button class="primary" id="applySim">Terapkan Simulasi</button><button id="restoreLive">Kembali ke Data Aktual</button></div>
+ <div id="simMessage" class="alert">Mode aktual aktif. Simulasi belum dijalankan.</div>
+</section>
+<section class="card chart-card"><div class="label">Grafik riwayat SOC · 60 detik terakhir</div><canvas id="socChart"></canvas></section>
+<footer><span>PV Monitor · ESP32 + INA226</span><span id="footerStatus">Menunggu koneksi Firebase</span></footer>
+</main>
 
 <script>
-  const LOW_SOC_LIMIT = 50;
-  const OFFLINE_TIMEOUT_MS = 12000;
-  const historyData = [];
-  let packetCount = 0;
-  let lastPacketAt = 0;
-  let lowAlertActive = false;
-  let latestSOC = null;
-  let latestVoltage = null;
-  let latestSensorOK = false;
-
-  const $ = id => document.getElementById(id);
-
-  function showNotification(title, body) {
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body });
-    }
-  }
-
-  function updateClock() {
-    const now = new Date();
-    $("clock").textContent = now.toLocaleTimeString("id-ID", { hour12: false });
-    $("date").textContent = now.toLocaleDateString("id-ID", {
-      day: "2-digit", month: "short", year: "numeric"
-    });
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  function drawChart() {
-    const canvas = $("socChart");
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(280, rect.width);
-    const height = 220;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-
-    const left = 38, right = 12, top = 12, bottom = 27;
-    const plotW = width - left - right, plotH = height - top - bottom;
-
-    ctx.font = "11px Arial";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.strokeStyle = "#e2eae2";
-    ctx.fillStyle = "#74847b";
-
-    for (let i = 0; i <= 4; i++) {
-      const value = 100 - i * 25;
-      const y = top + plotH * i / 4;
-      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(width - right, y); ctx.stroke();
-      ctx.fillText(value + "%", left - 8, y);
-    }
-
-    const thresholdY = top + plotH * (1 - LOW_SOC_LIMIT / 100);
-    ctx.save();
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = "#c16b57";
-    ctx.beginPath(); ctx.moveTo(left, thresholdY); ctx.lineTo(width - right, thresholdY); ctx.stroke();
-    ctx.restore();
-
-    if (historyData.length < 1) {
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#74847b";
-      ctx.fillText("Menunggu data SOC dari ESP32...", width / 2, height / 2);
-      return;
-    }
-
-    const now = Date.now();
-    const points = historyData.map(item => ({
-      x: left + Math.max(0, Math.min(1, (item.time - (now - 60000)) / 60000)) * plotW,
-      y: top + plotH * (1 - item.soc / 100)
-    }));
-
-    if (points.length > 1) {
-      ctx.beginPath();
-      points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-      ctx.strokeStyle = "#4d9165";
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = "round";
-      ctx.stroke();
-    }
-
-    const last = points[points.length - 1];
-    ctx.beginPath(); ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = "#4d9165"; ctx.fill();
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ["60 detik lalu", "45 dtk", "30 dtk", "15 dtk", "sekarang"].forEach((label, i) => {
-      ctx.fillStyle = "#74847b";
-      ctx.fillText(label, left + plotW * i / 4, height - 18);
-    });
-  }
-
-  function renderPacket(packet) {
-    const voltage = Number(packet.v);
-    const soc = Number(packet.soc);
-
-    if (!Number.isFinite(voltage) || !Number.isFinite(soc)) {
-      console.warn("Format data Firebase tidak valid:", packet);
-      $("dbStatus").textContent = "Format data salah";
-      return;
-    }
-
-    latestVoltage = voltage;
-    latestSOC = Math.max(0, Math.min(100, soc));
-    latestSensorOK = packet.ok === undefined ? true : packet.ok === true;
-    lastPacketAt = Date.now();
-    packetCount++;
-
-    $("voltage").textContent = voltage.toFixed(2);
-    $("soc").textContent = Math.round(latestSOC);
-    $("socLarge").textContent = Math.round(latestSOC);
-    $("sensor").textContent = latestSensorOK ? "Normal" : "Error";
-    $("sensorNote").textContent = latestSensorOK ? "INA226 terdeteksi" : "Periksa sensor dan jalur I2C";
-    $("deviceStatus").textContent = latestSensorOK ? "Online" : "Sensor error";
-    $("dbStatus").textContent = "Terhubung";
-    $("packets").textContent = packetCount.toLocaleString("id-ID");
-    $("lastSeen").textContent = "Baru saja";
-    $("footerStatus").textContent = "Data realtime dari Firebase Realtime Database";
-
-    $("socBar").style.width = latestSOC + "%";
-    $("batteryFill").style.height = latestSOC + "%";
-
-    const low = latestSOC < LOW_SOC_LIMIT;
-    $("batteryAlert").textContent = low
-      ? "PERINGATAN: SOC baterai di bawah 50%. Segera periksa kondisi baterai."
-      : "Status baterai normal. SOC berada pada atau di atas 50%.";
-    $("batteryAlert").classList.toggle("low", low);
-
-    if (low && !lowAlertActive) {
-      showNotification("Peringatan baterai rendah", `SOC baterai saat ini ${Math.round(latestSOC)}%.`);
-    }
-    lowAlertActive = low;
-
-    historyData.push({ time: lastPacketAt, soc: latestSOC });
-    while (historyData.length && lastPacketAt - historyData[0].time > 60000) {
-      historyData.shift();
-    }
-
-    $("statusText").textContent = latestSensorOK ? "Perangkat online" : "Sensor error";
-    $("statusDot").classList.toggle("off", !latestSensorOK);
-    drawChart();
-  }
-  window.renderPacket = renderPacket;
-
-  function markOffline() {
-    if (!lastPacketAt || Date.now() - lastPacketAt > OFFLINE_TIMEOUT_MS) {
-      $("statusText").textContent = lastPacketAt ? "Perangkat offline" : "Menunggu data ESP32";
-      $("statusDot").classList.add("off");
-      $("deviceStatus").textContent = lastPacketAt ? "Offline" : "Menunggu";
-      $("sensor").textContent = lastPacketAt ? "Offline" : "Menunggu";
-      $("sensorNote").textContent = "Tidak ada data terbaru dari ESP32";
-      $("footerStatus").textContent = "Belum menerima data terbaru";
-      if (lastPacketAt) {
-        $("lastSeen").textContent = Math.floor((Date.now() - lastPacketAt) / 1000) + " detik lalu";
-      }
-    }
-  }
-  setInterval(markOffline, 1000);
-
-  $("notifyButton").addEventListener("click", async () => {
-    if (!("Notification" in window)) {
-      alert("Browser ini tidak mendukung notifikasi.");
-      return;
-    }
-    const permission = await Notification.requestPermission();
-    $("notifyButton").textContent = permission === "granted"
-      ? "Notifikasi aktif" : "Izin notifikasi ditolak";
-  });
-
-  window.addEventListener("resize", drawChart);
-  drawChart();
+const LOW_SOC_LIMIT=40, OFFLINE_TIMEOUT_MS=12000, COMMAND_PATH="devices/PV-ESP32-01/commands/buzzer/trigger";
+const historyData=[];let packetCount=0,lastPacketAt=0,lowAlertActive=false,latestPacket=null,simulationActive=false,simulatedSOC=80;
+window.sendBuzzerCommand=null;
+const $=id=>document.getElementById(id);
+function notify(title,body){if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body});}
+function updateClock(){const n=new Date();$("clock").textContent=n.toLocaleTimeString("id-ID",{hour12:false});$("date").textContent=n.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});}
+setInterval(updateClock,1000);updateClock();
+function drawChart(){
+ const c=$("socChart"),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(280,r.width),h=220;
+ c.width=w*dpr;c.height=h*dpr;const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ const L=38,R=12,T=12,B=27,pw=w-L-R,ph=h-T-B;x.font="11px Arial";x.textAlign="right";x.textBaseline="middle";
+ for(let i=0;i<=4;i++){let v=100-i*25,y=T+ph*i/4;x.strokeStyle="#e2eae2";x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillStyle="#74847b";x.fillText(v+"%",L-8,y);}
+ const ty=T+ph*(1-LOW_SOC_LIMIT/100);x.save();x.setLineDash([5,4]);x.strokeStyle="#c16b57";x.beginPath();x.moveTo(L,ty);x.lineTo(w-R,ty);x.stroke();x.restore();
+ if(!historyData.length){x.textAlign="center";x.fillStyle="#74847b";x.fillText("Menunggu data SOC...",w/2,h/2);return;}
+ const now=Date.now(),pts=historyData.map(p=>({x:L+Math.max(0,Math.min(1,(p.time-(now-60000))/60000))*pw,y:T+ph*(1-p.soc/100)}));
+ if(pts.length>1){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.strokeStyle="#4d9165";x.lineWidth=2.5;x.stroke();}
+ const q=pts[pts.length-1];x.beginPath();x.arc(q.x,q.y,4,0,Math.PI*2);x.fillStyle="#4d9165";x.fill();
+ x.textAlign="center";x.textBaseline="top";["60 detik lalu","45 dtk","30 dtk","15 dtk","sekarang"].forEach((s,i)=>{x.fillStyle="#74847b";x.fillText(s,L+pw*i/4,h-18);});
+}
+function renderDisplayed(soc,isSimulation){
+ if(!Number.isFinite(soc))return;soc=Math.max(0,Math.min(100,soc));
+ $("soc").textContent=Math.round(soc);$("socLarge").textContent=Math.round(soc);$("socSource").textContent=isSimulation?"Nilai simulasi (tidak mengubah sensor asli)":"Estimasi SOC dari ESP32";
+ $("simBadge").hidden=!isSimulation;$("socBar").style.width=soc+"%";$("batteryFill").style.height=soc+"%";
+ const low=soc<LOW_SOC_LIMIT;
+ $("batteryAlert").textContent=low?"PERINGATAN: SOC di bawah 40%. Periksa baterai.":"SOC berada pada atau di atas 40%.";
+ $("batteryAlert").classList.toggle("low",low);
+ if(low&&!lowAlertActive)notify("Peringatan baterai rendah",`SOC baterai ${Math.round(soc)}%, di bawah 40%.`);
+ lowAlertActive=low;
+ historyData.push({time:Date.now(),soc});while(historyData.length&&Date.now()-historyData[0].time>60000)historyData.shift();drawChart();
+}
+function renderPacket(packet){
+ const v=Number(packet.v),s=Number(packet.soc);if(!Number.isFinite(v)||!Number.isFinite(s)){console.warn("Format Firebase tidak valid",packet);$("dbStatus").textContent="Format data salah";return;}
+ latestPacket=packet;lastPacketAt=Date.now();packetCount++;$("voltage").textContent=v.toFixed(2);$("sensor").textContent=packet.ok===false?"Error":"Normal";$("sensorNote").textContent=packet.ok===false?"Periksa sensor INA226":"INA226 terdeteksi";$("deviceStatus").textContent=packet.ok===false?"Sensor error":"Online";$("dbStatus").textContent="Terhubung";$("packets").textContent=packetCount.toLocaleString("id-ID");$("lastSeen").textContent="Baru saja";$("protocol").textContent="Firebase RTDB";$("footerStatus").textContent="Data diterima dari Firebase Realtime Database";$("statusText").textContent=packet.ok===false?"Sensor error":"Perangkat online";$("statusDot").classList.toggle("off",packet.ok===false);
+ if(!simulationActive)renderDisplayed(s,false);
+}
+window.renderPacket=renderPacket;
+function markOffline(){if(!lastPacketAt||Date.now()-lastPacketAt>OFFLINE_TIMEOUT_MS){$("statusText").textContent=lastPacketAt?"Perangkat offline":"Menunggu data ESP32";$("statusDot").classList.add("off");$("deviceStatus").textContent=lastPacketAt?"Offline":"Menunggu";$("sensor").textContent=lastPacketAt?"Offline":"Menunggu";$("sensorNote").textContent="Tidak ada data terbaru dari ESP32";$("footerStatus").textContent="Belum menerima data terbaru";if(lastPacketAt)$("lastSeen").textContent=Math.floor((Date.now()-lastPacketAt)/1000)+" detik lalu";}}
+setInterval(markOffline,1000);
+$("simSlider").addEventListener("input",e=>{$("simNumber").value=e.target.value;$("simValue").textContent=e.target.value+"%";});
+$("simNumber").addEventListener("input",e=>{let v=Math.max(0,Math.min(100,Number(e.target.value)||0));$("simSlider").value=v;$("simValue").textContent=v+"%";});
+$("applySim").addEventListener("click",async()=>{
+ const value=Number($("simNumber").value);if(!Number.isFinite(value)||value<0||value>100){alert("Masukkan SOC antara 0 sampai 100%.");return;}
+ simulationActive=true;simulatedSOC=value;renderDisplayed(value,true);
+ if(value<LOW_SOC_LIMIT){
+  $("simMessage").textContent=`SIMULASI BAHAYA: SOC ${value}% di bawah 40%. Mengirim perintah buzzer ke ESP32...`;$("simMessage").classList.add("low");
+  notify("PERINGATAN SOC DI BAWAH 40%",`Simulasi SOC baterai ${value}%. Perintah buzzer dikirim ke ESP32.`);
+  if(window.sendBuzzerCommand){try{await window.sendBuzzerCommand();$("simMessage").textContent=`SOC simulasi ${value}%. Perintah buzzer berhasil dikirim ke Firebase; tunggu ESP32 membunyikan buzzer 3 kali.`;}catch(err){$("simMessage").textContent="Gagal mengirim perintah buzzer: "+err.message;console.error(err);}}
+  else $("simMessage").textContent="Firebase belum siap. SOC simulasi tampil, tetapi perintah buzzer belum terkirim.";
+ }else{$("simMessage").textContent=`SOC simulasi ${value}%. Kondisi berada di atas ambang alarm 40%.`;$("simMessage").classList.remove("low");}
+});
+$("restoreLive").addEventListener("click",()=>{simulationActive=false;lowAlertActive=false;$("simMessage").textContent="Mode aktual aktif. Menampilkan kembali SOC dari ESP32.";$("simMessage").classList.remove("low");if(latestPacket)renderDisplayed(Number(latestPacket.soc),false);else $("socSource").textContent="Menunggu data ESP32";});
+$("notifyButton").addEventListener("click",async()=>{if(!("Notification"in window)){alert("Browser tidak mendukung notifikasi.");return;}const p=await Notification.requestPermission();$("notifyButton").textContent=p==="granted"?"Notifikasi browser aktif":"Izin notifikasi ditolak";});
+window.addEventListener("resize",drawChart);drawChart();
 </script>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBY0LapUH7vXVhyA_J5GFQIiM_u3yPBAa8",
-    authDomain: "project-scada-iot.firebaseapp.com",
-    databaseURL: "https://project-scada-iot-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "project-scada-iot",
-    storageBucket: "project-scada-iot.firebasestorage.app",
-    messagingSenderId: "174379630270",
-    appId: "1:174379630270:web:981d2f533cd9eabd2b28ef",
-    measurementId: "G-H05ZFV9E2M"
-  };
-
-  async function connectFirebase() {
-    try {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-
-      // Firebase Rules memakai auth != null, jadi dashboard harus login.
-      await signInAnonymously(auth);
-      console.log("Firebase Anonymous Login Success");
-
-      const database = getDatabase(app);
-      const latestRef = ref(database, "devices/PV-ESP32-01/latest");
-
-      onValue(latestRef, snapshot => {
-        const packet = snapshot.val();
-        console.log("Data Firebase:", packet);
-
-        if (!packet) {
-          document.getElementById("dbStatus").textContent = "Data kosong";
-          return;
-        }
-
-        window.renderPacket(packet);
-      }, error => {
-        console.error("Firebase read error:", error);
-        document.getElementById("dbStatus").textContent = "Akses ditolak";
-        document.getElementById("protocol").textContent = "FIREBASE ERROR";
-      });
-
-    } catch (error) {
-      console.error("Firebase connection error:", error);
-      document.getElementById("dbStatus").textContent = "Gagal login/koneksi";
-      document.getElementById("protocol").textContent = "FIREBASE ERROR";
-      document.getElementById("footerStatus").textContent = error.message;
-    }
-  }
-
-  // Expose the renderer to the Firebase module.
-  window.renderPacket = window.renderPacket || ((packet) => {
-    console.error("Dashboard renderer belum siap", packet);
-  });
-
-  connectFirebase();
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getDatabase,ref,onValue,set}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const firebaseConfig={
+ apiKey:"AIzaSyBY0LapUH7vXVhyA_J5GFQIiM_u3yPBAa8",
+ authDomain:"project-scada-iot.firebaseapp.com",
+ databaseURL:"https://project-scada-iot-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"project-scada-iot",
+ storageBucket:"project-scada-iot.firebasestorage.app",
+ messagingSenderId:"174379630270",
+ appId:"1:174379630270:web:981d2f533cd9eabd2b28ef",
+ measurementId:"G-H05ZFV9E2M"
+};
+async function connectFirebase(){
+ try{
+  const app=initializeApp(firebaseConfig),auth=getAuth(app);await signInAnonymously(auth);console.log("Firebase Anonymous Login Success");
+  const db=getDatabase(app),latest=ref(db,"devices/PV-ESP32-01/latest"),buzzerCommand=ref(db,"devices/PV-ESP32-01/commands/buzzer/trigger");
+  window.sendBuzzerCommand=async()=>{await set(buzzerCommand,true);console.log("Perintah buzzer dikirim ke ESP32");};
+  onValue(latest,snap=>{const data=snap.val();console.log("Data ESP32:",data);if(data)window.renderPacket(data);else document.getElementById("dbStatus").textContent="Data kosong";},err=>{console.error(err);document.getElementById("dbStatus").textContent="Akses ditolak";});
+  document.getElementById("dbStatus").textContent="Login berhasil";
+ }catch(err){console.error("Firebase error:",err);document.getElementById("dbStatus").textContent="Gagal koneksi/login";document.getElementById("footerStatus").textContent=err.message;}
+}
+connectFirebase();
 </script>
 </body>
 </html>
