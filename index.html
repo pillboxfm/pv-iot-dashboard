@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#eef4ed" />
-  <meta name="description" content="Dashboard IoT untuk monitoring sistem panel surya berbasis ESP32 dan INA226." />
-  <title>PV Monitor — Solar IoT Dashboard</title>
+  <meta name="description" content="Dashboard IoT untuk monitoring tegangan dan SOC baterai berbasis ESP32 dan INA226." />
+  <title>Battery SOC Monitor — Solar IoT Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@
     h1 { font:800 clamp(21px,2.3vw,29px) 'Manrope',sans-serif; letter-spacing:-1px; margin:0; }
     .heading-note { color:var(--muted); font-size:12px; margin-top:6px; }
     .time-chip { color:var(--muted); font-size:12px; padding:9px 12px; background:var(--surface); border:1px solid var(--line); border-radius:12px; white-space:nowrap; }
-    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
+    .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
     .metric-card { background:var(--surface); border:1px solid var(--line); border-radius:17px; padding:15px 16px 14px; box-shadow:var(--shadow-soft); min-width:0; }
     .metric-top { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--muted); font-size:11px; font-weight:600; }
     .metric-icon { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; color:var(--green-deep); background:var(--green-soft); flex:0 0 auto; }
@@ -252,28 +252,18 @@
         <button id="themeButton" class="icon-button" aria-label="Ganti tema" title="Ganti tema"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
       </div>
     </header>
-    <section class="page-heading"><div><div class="eyebrow">ENERGI TERBARUKAN / MONITORING</div><h1>Ringkasan performa sistem</h1><div class="heading-note">Data sensor dan status perangkat ditampilkan secara berkala.</div></div><div class="time-chip"><span id="clockText">--:--:--</span> &nbsp;·&nbsp; <span id="dateText">--</span></div></section>
+    <section class="page-heading"><div><div class="eyebrow">ENERGI TERBARUKAN / MONITORING</div><h1>Monitoring SOC baterai</h1><div class="heading-note">Pemantauan tegangan, kapasitas baterai, dan peringatan SOC rendah.</div></div><div class="time-chip"><span id="clockText">--:--:--</span> &nbsp;·&nbsp; <span id="dateText">--</span></div></section>
 
-    <section class="metrics" aria-label="Ringkasan pengukuran">
+    <section class="metrics" aria-label="Ringkasan baterai">
       <article class="metric-card">
-        <div class="metric-top"><span>Tegangan</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg></span></div>
-        <div class="metric-value"><span id="voltageValue">13.10</span><span class="metric-unit">V</span></div>
-        <div class="metric-foot">Tegangan bus terukur</div>
+        <div class="metric-top"><span>Tegangan baterai</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg></span></div>
+        <div class="metric-value"><span id="voltageValue">12.80</span><span class="metric-unit">V</span></div>
+        <div class="metric-foot">Tegangan terminal baterai</div>
       </article>
       <article class="metric-card">
-        <div class="metric-top"><span>Arus</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M5 8l7-6 7 6M5 16l7 6 7-6"/></svg></span></div>
-        <div class="metric-value"><span id="currentValue">2.10</span><span class="metric-unit">A</span></div>
-        <div class="metric-foot">Arus pada jalur sensor</div>
-      </article>
-      <article class="metric-card">
-        <div class="metric-top"><span>Daya</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span></div>
-        <div class="metric-value"><span id="powerValue">27.51</span><span class="metric-unit">W</span></div>
-        <div class="metric-foot">Daya sesaat terukur</div>
-      </article>
-      <article class="metric-card">
-        <div class="metric-top"><span>Energi masuk</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18m-6-6 6 6 6-6M6 7l6-4 6 4"/></svg></span></div>
-        <div class="metric-value"><span id="energyValue">184.60</span><span class="metric-unit">Wh</span></div>
-        <div class="metric-foot">Akumulasi energi positif</div>
+        <div class="metric-top"><span>State of Charge</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="17" height="10" rx="2"/><path d="M21 10v4M7 10v4m4-4v4"/></svg></span></div>
+        <div class="metric-value"><span id="socValue">75</span><span class="metric-unit">%</span></div>
+        <div class="metric-foot" id="socMetricFoot">Kapasitas baterai tersisa</div>
       </article>
       <article class="metric-card">
         <div class="metric-top"><span>Status sensor</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
@@ -285,11 +275,11 @@
     <section class="main-grid">
       <article class="card scene-card">
         <div class="card-head">
-          <div><div class="card-title">Skema sistem monitoring PV</div><div class="card-kicker">Alur energi, pengukuran INA226, dan komunikasi ESP32</div></div>
+          <div><div class="card-title">Skema sistem baterai dan monitoring SOC</div><div class="card-kicker">Pengukuran tegangan baterai oleh INA226 dan komunikasi ESP32</div></div>
           <div class="scene-badge"><span class="status-dot" id="sceneStatusDot"></span><span id="sceneStatusText">LIVE SIMULATION</span></div>
         </div>
         <div class="scene-stage" id="sceneStage">
-          <svg class="schematic-svg" id="schematicSvg" viewBox="0 0 1000 390" role="img" aria-label="Skema alur panel surya, SCC, INA226, baterai dan ESP32">
+          <svg class="schematic-svg" id="schematicSvg" viewBox="0 0 1000 390" role="img" aria-label="Skema konseptual monitoring baterai menggunakan INA226 dan ESP32">
             <defs><marker id="arrowEnergy" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#91a69b"/></marker><marker id="arrowSignal" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#77a5d1"/></marker><linearGradient id="espGradient" x1="0" x2="1"><stop stop-color="#dceee5"/><stop offset="1" stop-color="#e4edf5"/></linearGradient></defs>
             <text x="36" y="28" fill="#789087" font-size="11" font-weight="700" letter-spacing="2">ALUR ENERGI</text>
             <path class="wire" d="M205 126 H278 M445 126 H518 M685 126 H758" marker-end="url(#arrowEnergy)"/>
@@ -310,13 +300,14 @@
 
       <div class="right-stack">
         <article class="card battery-card">
-          <div class="card-head"><div><div class="card-title">Penyimpanan baterai</div><div class="card-kicker">Estimasi kapasitas tersimpan</div></div><div class="scene-badge" id="chargeBadge">Mengisi</div></div>
+          <div class="card-head"><div><div class="card-title">Penyimpanan baterai</div><div class="card-kicker">Kapasitas baterai berdasarkan SOC</div></div><div class="scene-badge" id="chargeBadge">Mengisi</div></div>
           <div class="battery-content">
             <div class="battery-visual"><div class="battery-fill" id="batteryFill"></div><div class="battery-percent" id="batteryPercent">72%</div></div>
             <div>
-              <div class="battery-number"><span id="batteryWh">86.4</span><small> / <span id="batteryCapacity">120</span> Wh</small></div>
-              <div class="battery-capacity">Energi tersimpan (estimasi)</div>
-              <div class="battery-note" id="batteryMethod">SOC dihitung dari rentang tegangan baterai.</div>
+              <div class="battery-number"><span id="batteryPercentText">75</span><small> %</small></div>
+              <div class="battery-capacity">State of Charge baterai</div>
+              <div class="battery-note" id="batteryMethod">SOC diterima dari ESP32.</div>
+              <div class="battery-note" id="batteryAlertText">Status baterai: normal</div>
             </div>
           </div>
           <div class="battery-bar"><span id="batteryBar"></span></div>
@@ -332,7 +323,7 @@
               <div class="iot-item"><label>Latensi</label><strong id="latencyValue">42 ms</strong></div>
               <div class="iot-item"><label>Data terakhir</label><strong id="lastSeenValue">Baru saja</strong></div>
               <div class="iot-item"><label>Paket diterima</label><strong id="packetValue">0</strong></div>
-              <div class="iot-item"><label>Interval timeout</label><strong>10 detik</strong></div>
+              <div class="iot-item"><label>Interval timeout</label><strong>4 detik</strong></div>
             </div>
             <div class="component-state"><span class="component-label">Indikator pada website</span><div class="component-list">
               <span class="state-pill active blue" id="blueState"><i></i> Status normal</span>
@@ -347,257 +338,150 @@
 
     <section class="lower-grid">
       <article class="card chart-card">
-        <div class="card-head"><div><div class="card-title">Grafik daya</div><div class="card-kicker">Riwayat pengukuran 60 detik terakhir</div></div><div class="chart-head-right"><i class="chart-key"></i> Daya (W)</div></div>
-        <div class="chart-wrap"><canvas id="powerChart"></canvas></div>
+        <div class="card-head"><div><div class="card-title">Grafik SOC baterai</div><div class="card-kicker">Riwayat persentase baterai 60 detik terakhir</div></div><div class="chart-head-right"><i class="chart-key"></i> SOC (%)</div></div>
+        <div class="chart-wrap"><canvas id="powerChart" aria-label="Grafik riwayat SOC baterai"></canvas></div>
       </article>
       <article class="card control-card">
-        <div class="card-head"><div><div class="card-title">Kontrol simulasi</div><div class="card-kicker">Uji respons tampilan dashboard</div></div></div>
+        <div class="card-head"><div><div class="card-title">Simulasi dan notifikasi</div><div class="card-kicker">Uji peringatan SOC rendah dan konektivitas</div></div></div>
         <div class="control-body">
-          <p class="control-explain">Kontrol ini hanya memengaruhi data simulasi di browser, bukan mengubah kondisi hardware.</p>
+          <p class="control-explain">Tombol simulasi hanya mengubah tampilan browser, bukan kondisi baterai sebenarnya.</p>
           <div class="button-grid">
-            <button id="errorButton" class="control-button danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span id="errorButtonText">Simulasi sensor error</span></button>
-            <button id="offlineButton" class="control-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0m-11 3a5 5 0 0 1 8 0m-4 4h.01"/><path d="m3 3 18 18"/></svg><span id="offlineButtonText">Simulasi alat offline</span></button>
+            <button id="lowSocButton" class="control-button danger">Simulasi SOC 35%</button>
+            <button id="restoreSocButton" class="control-button">Pulihkan SOC 75%</button>
+            <button id="notifyButton" class="control-button">Aktifkan notifikasi</button>
+            <button id="errorButton" class="control-button"><span id="errorButtonText">Simulasi sensor error</span></button>
+            <button id="offlineButton" class="control-button"><span id="offlineButtonText">Simulasi alat offline</span></button>
           </div>
-          <div class="footnote">Status offline otomatis muncul saat tidak ada data baru selama lebih dari 10 detik. Tekan tombol offline lagi untuk melanjutkan simulasi.</div>
+          <div class="footnote">Peringatan aktif saat SOC di bawah 40%. Notifikasi browser memerlukan izin pengguna. Simulasi tidak mengubah kondisi baterai sebenarnya.</div>
         </div>
       </article>
     </section>
 
-    <footer class="footer"><span>PV Monitor · ESP32 + INA226</span><span id="footerMode">Mode simulasi · Firebase menunggu data</span></footer>
+    <footer class="footer"><span>Battery SOC Monitor · ESP32 + INA226</span><span id="footerMode">Mode simulasi · Firebase menunggu data</span></footer>
   </div>
   <div class="toast" id="toast"></div>
 
+
   <script>
-
-    // ============================================================
-    // KONFIGURASI YANG MUDAH DIUBAH
-    // Sesuaikan nilai tegangan berdasarkan jenis baterai yang dipakai.
-    // Tegangan harus diukur pada terminal baterai agar estimasi SOC masuk akal.
-    // SOC linear dari tegangan hanya estimasi awal, bukan pengukuran SOC presisi.
-    // ============================================================
-    const BATT_WH = 120;
-    const V_EMPTY = 11.8;
-    const V_FULL = 13.6;
-    const DEVICE_ID = 'PV-ESP32-01';
-    const OFFLINE_TIMEOUT_MS = 10000;
-    const HISTORY_SECONDS = 60;
-
-    // ============================================================
-    // STATE DATA — SEMUA SUMBER DATA MASUK MELALUI applyData()
-    // Format: applyData({v,i,p,e,ok,rssi,lat,soc,blue,yel,buz})
-    // ============================================================
-    const state = {
-      v: 13.10, i: 2.10, p: 27.51, e: 184.60, ok: true,
-      rssi: -57, lat: 42, soc: null, blue: true, yel: false, buz: false,
-      lastDataAt: 0, packets: 0, online: false, protocol: 'SIMULASI'
-    };
-    let sensorErrorSimulation = false;
-    let offlineSimulation = false;
-    let simulationEnergy = 184.60;
-    let simulationTick = 0;
-    const powerHistory = [];
-
-    function estimateSOC(v) {
-      return Math.max(0, Math.min(100, ((v - V_EMPTY) / (V_FULL - V_EMPTY)) * 100));
-    }
-    function getSOC() {
-      return Number.isFinite(state.soc) ? Math.max(0, Math.min(100, state.soc)) : estimateSOC(state.v);
-    }
-    function applyData(packet = {}) {
-      const numericKeys = ['v','i','p','e','rssi','lat','soc'];
-      for (const key of numericKeys) {
-        if (key === 'soc' && Object.prototype.hasOwnProperty.call(packet, 'soc') && packet.soc === null) {
-          state.soc = null; // null berarti kembali memakai estimasi dari tegangan
-        } else if (packet[key] !== undefined && packet[key] !== null && Number.isFinite(Number(packet[key]))) {
-          state[key] = Number(packet[key]);
+    const V_EMPTY = 11.8, V_FULL = 13.6;
+    const DEVICE_ID = 'PV-ESP32-01', OFFLINE_TIMEOUT_MS = 4000, HISTORY_SECONDS = 60;
+    const LOW_SOC_LIMIT = 50;
+    const state = {v:12.8,soc:75,ok:true,rssi:-57,lat:42,lastDataAt:0,packets:0,online:false,protocol:'SIMULASI',blue:true,yel:false,buz:false};
+    let sensorErrorSimulation=false, offlineSimulation=false, externalDataMode=false, simulatedSOC=75, simulationTick=0;
+    const history=[];
+    const el=id=>document.getElementById(id);
+    function estimateSOC(v){ return Math.max(0,Math.min(100,((v-V_EMPTY)/(V_FULL-V_EMPTY))*100)); }
+    function getSOC(){ return Math.max(0,Math.min(100,Number.isFinite(state.soc)?state.soc:estimateSOC(state.v))); }
+    function isOffline(){ return !state.lastDataAt || Date.now()-state.lastDataAt>OFFLINE_TIMEOUT_MS; }
+    function showToast(message){ const t=el('toast'); if(!t)return; t.textContent=message; t.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove('show'),2600); }
+    let lowAlertActive=false;
+    function checkLowSOC(soc){
+      const low=soc<LOW_SOC_LIMIT;
+      el('batteryAlertText').textContent=low?'PERINGATAN: SOC baterai di bawah 40%':'Status baterai: normal';
+      el('batteryAlertText').style.color=low?'var(--red)':'var(--muted)';
+      el('socMetricFoot').textContent=low?'Kapasitas rendah — perlu pengisian':'Kapasitas baterai tersisa';
+      if(low&&!lowAlertActive){
+        showToast('Peringatan! SOC baterai di bawah 40%.');
+        if('Notification' in window && Notification.permission==='granted'){
+          new Notification('Peringatan baterai rendah',{body:`SOC baterai saat ini ${Math.round(soc)}%. Segera periksa pengisian baterai.`});
         }
       }
-      if (packet.ok !== undefined) state.ok = Boolean(packet.ok);
-      if (packet.protocol !== undefined) state.protocol = String(packet.protocol);
-      state.blue = packet.blue !== undefined ? Boolean(packet.blue) : state.ok;
-      state.yel = packet.yel !== undefined ? Boolean(packet.yel) : !state.ok;
-      state.buz = packet.buz !== undefined ? Boolean(packet.buz) : !state.ok;
-      state.lastDataAt = Date.now();
-      state.packets += 1;
-      powerHistory.push({ time: state.lastDataAt, power: state.p });
-      while (powerHistory.length && state.lastDataAt - powerHistory[0].time > HISTORY_SECONDS * 1000) powerHistory.shift();
+      if(!low&&lowAlertActive) showToast('SOC baterai kembali normal.');
+      lowAlertActive=low;
+    }
+    function applyData(packet={}){
+      if(packet.v!==undefined && Number.isFinite(Number(packet.v))) state.v=Number(packet.v);
+      if(packet.soc!==undefined && packet.soc!==null && Number.isFinite(Number(packet.soc))) state.soc=Number(packet.soc);
+      else if(packet.v!==undefined) state.soc=estimateSOC(state.v);
+      if(packet.ok!==undefined) state.ok=Boolean(packet.ok);
+      if(packet.rssi!==undefined && Number.isFinite(Number(packet.rssi))) state.rssi=Number(packet.rssi);
+      if(packet.lat!==undefined && Number.isFinite(Number(packet.lat))) state.lat=Number(packet.lat);
+      state.blue=packet.blue!==undefined?Boolean(packet.blue):state.ok;
+      state.yel=packet.yel!==undefined?Boolean(packet.yel):!state.ok;
+      state.buz=packet.buz!==undefined?Boolean(packet.buz):!state.ok;
+      state.lastDataAt=Date.now(); state.packets++;
+      history.push({time:state.lastDataAt,soc:getSOC()});
+      while(history.length && state.lastDataAt-history[0].time>HISTORY_SECONDS*1000) history.shift();
       renderDashboard();
     }
-    // Disediakan secara global supaya adapter MQTT/Firebase nanti cukup memanggil window.applyData(data).
-    window.applyData = applyData;
-    window.PV_CONFIG = { BATT_WH, V_EMPTY, V_FULL, DEVICE_ID, OFFLINE_TIMEOUT_MS };
-    let externalDataMode = false;
-    window.setFirebaseMode = (active) => {
-      externalDataMode = Boolean(active);
-      state.protocol = externalDataMode ? 'FIREBASE RTDB' : 'SIMULASI';
-      const footerMode = document.getElementById('footerMode');
-      if (footerMode) footerMode.textContent = externalDataMode ? 'Sumber data · Firebase Realtime Database' : 'Mode simulasi · Firebase menunggu data';
-      const sceneText = document.getElementById('sceneStatusText');
-      if (sceneText && !isOffline()) sceneText.textContent = externalDataMode ? 'LIVE FIREBASE' : 'LIVE SIMULATION';
+    window.applyData=applyData;
+    window.PV_CONFIG={DEVICE_ID,OFFLINE_TIMEOUT_MS};
+    window.setFirebaseMode=(active)=>{
+      externalDataMode=Boolean(active);
+      state.protocol=externalDataMode?'FIREBASE RTDB':'SIMULASI';
+      if(el('footerMode')) el('footerMode').textContent=externalDataMode?'Sumber data · Firebase Realtime Database':'Mode simulasi · Firebase menunggu data';
     };
-
-    // ============================================================
-    // SKEMA 2D — ilustrasi SVG, tanpa library 3D eksternal
-    // ============================================================
-    const stage = document.getElementById('sceneStage');
-    const schematic = document.getElementById('schematicSvg');
+    function setPill(id,active,color='blue'){ const n=el(id); if(n)n.className='state-pill'+(active?' active '+color:''); }
     function updateSchematic(){
-      const soc=getSOC();
-      const fill=document.getElementById('schematicBatteryFill');
-      fill.setAttribute('width', Math.max(0,62*soc/100));
-      document.getElementById('schematicSoc').textContent=`${Math.round(soc)}%`;
-      document.getElementById('schematicWh').textContent=`${((soc/100)*BATT_WH).toFixed(1)} Wh`;
-      const online=!isOffline();
-      const normal=state.ok&&online;
-      schematic.style.setProperty('--flow-duration', `${Math.max(.35,1.7-Math.min(Math.abs(state.i),8)*.15)}s`);
-    }
-    document.getElementById('resetCamera')?.remove();
-
-    // ============================================================
-    // DASHBOARD UI
-    // ============================================================
-    const el=id=>document.getElementById(id);
-    function isOffline(){ return !state.lastDataAt || (Date.now()-state.lastDataAt)>OFFLINE_TIMEOUT_MS; }
-    function setPill(id,active,colorClass='blue'){
-      const node=el(id); node.className='state-pill'+(active?' active '+colorClass:'');
-    }
-    function formatTimeAgo(ms){
-      if(!state.lastDataAt) return 'Belum ada data';
-      const sec=Math.max(0,Math.floor(ms/1000));
-      if(sec<1) return 'Baru saja';
-      return `${sec} detik lalu`;
+      const soc=getSOC(), fill=el('schematicBatteryFill');
+      if(fill) fill.setAttribute('width',Math.max(0,62*soc/100));
+      if(el('schematicSoc')) el('schematicSoc').textContent=`${Math.round(soc)}%`;
+      if(el('schematicWh')) el('schematicWh').textContent=`${Math.round(soc)}%`;
     }
     function renderDashboard(){
-      const soc=getSOC(), stored=(soc/100)*BATT_WH;
+      const soc=getSOC();
       el('voltageValue').textContent=state.v.toFixed(2);
-      el('currentValue').textContent=state.i.toFixed(2);
-      el('powerValue').textContent=state.p.toFixed(2);
-      el('energyValue').textContent=state.e.toFixed(2);
+      el('socValue').textContent=Math.round(soc);
       el('batteryPercent').textContent=`${Math.round(soc)}%`;
-      el('batteryWh').textContent=stored.toFixed(1);
-      el('batteryCapacity').textContent=BATT_WH.toFixed(0);
+      el('batteryPercentText').textContent=Math.round(soc);
       el('batteryFill').style.height=`${soc}%`;
       el('batteryBar').style.width=`${soc}%`;
-      el('batteryMethod').textContent=Number.isFinite(state.soc)?'SOC diterima langsung dari perangkat.':'SOC estimasi linear dari tegangan; sesuaikan parameter baterai.';
-      const charging=state.p>0 && state.ok && !isOffline();
-      el('chargeBadge').textContent=charging?'Mengisi':'Tidak mengisi';
+      el('batteryMethod').textContent=Number.isFinite(state.soc)?'SOC diterima dari perangkat ESP32.':'SOC merupakan estimasi berdasarkan tegangan baterai.';
+      el('chargeBadge').textContent=soc<LOW_SOC_LIMIT?'SOC rendah':'Monitoring aktif';
       el('sensorValue').textContent=state.ok?'Normal':'Error';
       el('sensorFoot').textContent=state.ok?'INA226 terdeteksi':'Periksa sensor / jalur I²C';
       el('rssiValue').textContent=`${state.rssi.toFixed(0)} dBm`;
       el('latencyValue').textContent=`${state.lat.toFixed(0)} ms`;
       el('packetValue').textContent=state.packets.toLocaleString('id-ID');
-      el('lastSeenValue').textContent=formatTimeAgo(Date.now()-state.lastDataAt);
+      el('lastSeenValue').textContent=state.lastDataAt?`${Math.max(0,Math.floor((Date.now()-state.lastDataAt)/1000))} detik lalu`:'Belum ada data';
       setPill('blueState',state.blue&&!isOffline(),'blue');
       setPill('yellowState',state.yel&&!isOffline(),'yellow');
       setPill('buzzerState',state.buz&&!isOffline(),'red');
-      setPill('chargingState',charging,'blue');
-      updateSchematic();
-      drawChart();
+      setPill('chargingState',soc>=LOW_SOC_LIMIT&&state.ok&&!isOffline(),'blue');
+      checkLowSOC(soc); updateSchematic(); drawChart();
     }
     function updateOnlineStatus(){
-      const offline=isOffline();
-      const ok=state.ok&&!offline;
+      const offline=isOffline(), label=offline?'Offline':(state.ok?'Online':'Sensor error');
       el('topStatusDot').classList.toggle('offline',offline);
       el('topStatusText').textContent=offline?'Perangkat offline':(state.ok?'Perangkat online':'Sensor error');
       el('iotStatusDot').classList.toggle('offline',offline);
-      el('iotStatusLabel').textContent=offline?'Offline':(state.ok?'Online':'Sensor error');
+      el('iotStatusLabel').textContent=label;
       el('sceneStatusDot').classList.toggle('offline',offline);
       el('sceneStatusText').textContent=offline?'DEVICE OFFLINE':(!state.ok?'SENSOR ERROR':(state.protocol==='FIREBASE RTDB'?'LIVE FIREBASE':'LIVE SIMULATION'));
-      stage.classList.toggle('is-offline',offline);
-      updateSchematic();
-      if(offline){ el('sensorValue').textContent='Offline'; el('sensorFoot').textContent='Tidak ada data lebih dari 10 detik'; }
-      else { el('sensorValue').textContent=state.ok?'Normal':'Error'; el('sensorFoot').textContent=state.ok?'INA226 terdeteksi':'Periksa sensor / jalur I²C'; }
-      el('lastSeenValue').textContent=formatTimeAgo(Date.now()-state.lastDataAt);
+      el('sceneStage').classList.toggle('is-offline',offline);
+      el('sensorValue').textContent=offline?'Offline':(state.ok?'Normal':'Error');
+      el('sensorFoot').textContent=offline?'Tidak ada data lebih dari 4 detik':(state.ok?'INA226 terdeteksi':'Periksa sensor / jalur I²C');
+      el('lastSeenValue').textContent=state.lastDataAt?`${Math.max(0,Math.floor((Date.now()-state.lastDataAt)/1000))} detik lalu`:'Belum ada data';
       el('protocolValue').textContent=state.protocol;
-      if(!offline) {
-        setPill('blueState',state.blue,'blue'); setPill('yellowState',state.yel,'yellow'); setPill('buzzerState',state.buz,'red');
-        setPill('chargingState',state.p>0&&state.ok,'blue');
-      } else {
-        ['blueState','yellowState','buzzerState','chargingState'].forEach(id=>setPill(id,false));
-      }
+      if(offline) ['blueState','yellowState','buzzerState','chargingState'].forEach(id=>setPill(id,false));
     }
-
-    // Grafik canvas ringan tanpa library tambahan
-    const chart=el('powerChart'), chartCtx=chart.getContext('2d');
+    const chart=el('powerChart'), ctx=chart.getContext('2d');
     function drawChart(){
-      const rect=chart.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
-      const w=Math.max(300,rect.width), h=Math.max(130,rect.height);
+      const rect=chart.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(300,rect.width),h=Math.max(130,rect.height);
       if(chart.width!==Math.round(w*dpr)||chart.height!==Math.round(h*dpr)){chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);}
-      chartCtx.setTransform(dpr,0,0,dpr,0,0); chartCtx.clearRect(0,0,w,h);
-      const cs=getComputedStyle(document.body), grid=cs.getPropertyValue('--line').trim()||'rgba(40,70,50,.12)', muted=cs.getPropertyValue('--muted').trim()||'#74847b';
-      const left=36,right=10,top=9,bottom=24,plotW=w-left-right,plotH=h-top-bottom;
-      const vals=powerHistory.map(d=>d.power).filter(Number.isFinite);
-      const max=Math.max(20,Math.ceil((Math.max(...vals,30)*1.15)/10)*10);
-      chartCtx.strokeStyle=grid; chartCtx.lineWidth=1; chartCtx.fillStyle=muted; chartCtx.font='9px DM Sans';
-      for(let k=0;k<=3;k++){
-        const y=top+plotH*k/3; chartCtx.beginPath(); chartCtx.moveTo(left,y); chartCtx.lineTo(w-right,y); chartCtx.stroke();
-        chartCtx.textAlign='right'; chartCtx.textBaseline='middle'; chartCtx.fillText(`${Math.round(max*(1-k/3))}`,left-8,y);
-      }
-      chartCtx.textAlign='center'; chartCtx.textBaseline='top';
-      ['−60s','−45s','−30s','−15s','sekarang'].forEach((t,k)=>chartCtx.fillText(t,left+plotW*k/4,h-16));
-      if(vals.length<2) return;
-      const now=Date.now();
-      const points=powerHistory.map(d=>({x:left+Math.max(0,Math.min(1,(d.time-(now-HISTORY_SECONDS*1000))/(HISTORY_SECONDS*1000)))*plotW,y:top+plotH-(Math.max(0,d.power)/max)*plotH}));
-      const grad=chartCtx.createLinearGradient(0,top,0,top+plotH); grad.addColorStop(0,'rgba(89,157,112,.24)'); grad.addColorStop(1,'rgba(89,157,112,0)');
-      chartCtx.beginPath(); points.forEach((p,k)=>k?chartCtx.lineTo(p.x,p.y):chartCtx.moveTo(p.x,p.y));
-      chartCtx.lineTo(points[points.length-1].x,top+plotH); chartCtx.lineTo(points[0].x,top+plotH); chartCtx.closePath(); chartCtx.fillStyle=grad; chartCtx.fill();
-      chartCtx.beginPath(); points.forEach((p,k)=>k?chartCtx.lineTo(p.x,p.y):chartCtx.moveTo(p.x,p.y));
-      chartCtx.strokeStyle='#5b9e74'; chartCtx.lineWidth=2.2; chartCtx.lineJoin='round'; chartCtx.lineCap='round'; chartCtx.stroke();
-      const last=points[points.length-1]; chartCtx.beginPath(); chartCtx.arc(last.x,last.y,3.5,0,Math.PI*2); chartCtx.fillStyle='#5b9e74'; chartCtx.fill();
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+      const cs=getComputedStyle(document.body),grid=cs.getPropertyValue('--line').trim()||'rgba(40,70,50,.12)',muted=cs.getPropertyValue('--muted').trim()||'#74847b';
+      const left=36,right=10,top=9,bottom=24,pw=w-left-right,ph=h-top-bottom;
+      ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.fillStyle=muted;ctx.font='9px DM Sans';
+      for(let k=0;k<=4;k++){const y=top+ph*k/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(`${100-k*25}`,left-8,y);}
+      ctx.textAlign='center';ctx.textBaseline='top';['−60s','−45s','−30s','−15s','sekarang'].forEach((t,k)=>ctx.fillText(t,left+pw*k/4,h-16));
+      if(history.length<2)return;
+      const now=Date.now(),pts=history.map(d=>({x:left+Math.max(0,Math.min(1,(d.time-(now-HISTORY_SECONDS*1000))/(HISTORY_SECONDS*1000)))*pw,y:top+ph-(Math.max(0,Math.min(100,d.soc))/100)*ph}));
+      ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#5b9e74';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+      const thresholdY=top+ph-(LOW_SOC_LIMIT/100)*ph;ctx.setLineDash([4,4]);ctx.strokeStyle='#c16b57';ctx.beginPath();ctx.moveTo(left,thresholdY);ctx.lineTo(w-right,thresholdY);ctx.stroke();ctx.setLineDash([]);
+      const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle='#5b9e74';ctx.fill();
     }
     window.addEventListener('resize',drawChart);
-
-    function updateClock(){
-      const now=new Date();
-      el('clockText').textContent=now.toLocaleTimeString('id-ID',{hour12:false});
-      el('dateText').textContent=now.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
-    }
-    setInterval(updateClock,1000); updateClock();
-
-    function showToast(message){
-      const t=el('toast'); t.textContent=message; t.classList.add('show');
-      clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove('show'),2200);
-    }
-    el('themeButton').addEventListener('click',()=>{
-      document.body.classList.toggle('dark');
-      const dark=document.body.classList.contains('dark');
-      el('themeIcon').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>':'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>';
-      drawChart(); showToast(dark?'Tema gelap aktif':'Tema terang aktif');
-    });
-    el('errorButton').addEventListener('click',()=>{
-      sensorErrorSimulation=!sensorErrorSimulation;
-      el('errorButtonText').textContent=sensorErrorSimulation?'Pulihkan sensor':'Simulasi sensor error';
-      el('errorButton').classList.toggle('selected',sensorErrorSimulation);
-      showToast(sensorErrorSimulation?'Simulasi error sensor aktif':'Sensor simulasi kembali normal');
-    });
-    el('offlineButton').addEventListener('click',()=>{
-      offlineSimulation=!offlineSimulation;
-      el('offlineButtonText').textContent=offlineSimulation?'Pulihkan simulasi':'Simulasi alat offline';
-      el('offlineButton').classList.toggle('selected',offlineSimulation);
-      if(!offlineSimulation){ simulationTick=0; showToast('Pengiriman data simulasi dilanjutkan'); }
-      else showToast('Simulasi berhenti — menunggu timeout 10 detik');
-    });
-
-    // ============================================================
-    // DATA SIMULASI — ganti bagian ini dengan MQTT/Firebase nantinya.
-    // Simulasi dibuat bervariasi agar grafik dan partikel kabel bergerak.
-    // ============================================================
-    applyData({v:13.10,i:2.10,p:27.51,e:184.60,ok:true,rssi:-57,lat:42,soc:null,blue:true,yel:false,buz:false});
-    const simulationStart=Date.now();
-    setInterval(()=>{
-      if(!offlineSimulation && !externalDataMode){
-        simulationTick++;
-        const wave=Math.sin(simulationTick/7), cloudWave=Math.sin(simulationTick/17);
-        const v=13.10+wave*.13;
-        const i=Math.max(.25,2.1+cloudWave*.65+wave*.22);
-        const p=v*i;
-        simulationEnergy+=p/3600;
-        const error=sensorErrorSimulation;
-        applyData({v,i,p,e:simulationEnergy,ok:!error,rssi:-57+Math.round(Math.sin(simulationTick/9)*3),lat:38+Math.round(Math.abs(Math.sin(simulationTick/5))*18),soc:null,blue:!error,yel:error,buz:error});
-      }
-      updateOnlineStatus();
-      renderDashboard();
-    },1000);
+    function updateClock(){const now=new Date();el('clockText').textContent=now.toLocaleTimeString('id-ID',{hour12:false});el('dateText').textContent=now.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}
+    setInterval(updateClock,1000);updateClock();
+    el('themeButton').addEventListener('click',()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');el('themeIcon').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>':'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>';drawChart();showToast(dark?'Tema gelap aktif':'Tema terang aktif');});
+    el('lowSocButton').addEventListener('click',()=>{externalDataMode=false;state.soc=35;state.v=12.3;applyData({v:12.3,soc:35,ok:true,rssi:-57,lat:42});showToast('Simulasi SOC rendah aktif');});
+    el('restoreSocButton').addEventListener('click',()=>{externalDataMode=false;state.soc=75;state.v=13.1;applyData({v:13.1,soc:75,ok:true,rssi:-57,lat:42});showToast('Simulasi SOC dipulihkan');});
+    el('notifyButton').addEventListener('click',async()=>{if(!('Notification'in window)){showToast('Browser tidak mendukung notifikasi');return;}const p=await Notification.requestPermission();showToast(p==='granted'?'Notifikasi browser aktif':'Izin notifikasi tidak diberikan');});
+    el('errorButton').addEventListener('click',()=>{sensorErrorSimulation=!sensorErrorSimulation;state.ok=!sensorErrorSimulation;state.yel=sensorErrorSimulation;state.buz=sensorErrorSimulation;el('errorButtonText').textContent=sensorErrorSimulation?'Pulihkan sensor':'Simulasi sensor error';applyData({v:state.v,soc:state.soc,ok:state.ok});});
+    el('offlineButton').addEventListener('click',()=>{offlineSimulation=!offlineSimulation;el('offlineButtonText').textContent=offlineSimulation?'Pulihkan simulasi':'Simulasi alat offline';if(!offlineSimulation){applyData({v:state.v,soc:state.soc,ok:state.ok});showToast('Simulasi data dilanjutkan');}else showToast('Simulasi berhenti — menunggu timeout');});
+    applyData({v:12.8,soc:75,ok:true,rssi:-57,lat:42});
+    setInterval(()=>{if(!offlineSimulation&&!externalDataMode){simulationTick++;if(!sensorErrorSimulation && state.soc!==35 && state.soc!==75){const soc=75+Math.sin(simulationTick/8)*2;applyData({v:13.1,soc,ok:true,rssi:-57,lat:42});}}updateOnlineStatus();},1000);
     setInterval(updateOnlineStatus,250);
   </script>
 
@@ -630,19 +514,15 @@
           return; // Database kosong: dashboard tetap berjalan dengan simulasi.
         }
 
-        const required = ['v', 'i', 'p', 'e'];
-        const valid = required.every(key => packet[key] !== undefined && Number.isFinite(Number(packet[key])));
+        const valid = packet.v !== undefined && Number.isFinite(Number(packet.v));
         if (!valid) {
-          console.warn('Data Firebase belum lengkap. Diperlukan v, i, p, dan e.', packet);
+          console.warn('Data Firebase belum memiliki tegangan baterai (v).', packet);
           return;
         }
 
         window.setFirebaseMode(true);
         window.applyData({
           v: Number(packet.v),
-          i: Number(packet.i),
-          p: Number(packet.p),
-          e: Number(packet.e),
           ok: packet.ok ?? true,
           rssi: packet.rssi,
           lat: packet.lat,
